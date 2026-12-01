@@ -19,9 +19,17 @@
 
 保留 packages/web 及 ui、client、shared、services、rpc、provider、model-option-map、provider-node、zcode-cua 构建依赖链，apps/android、根构建配置及必要的 web 构建和治理脚本。保留包沿用上游目录组织。
 
-桌面端、Server、Agent CLI、OMP 不属于本仓库产品范围；原桌面换核需求不再适用。packages/desktop、packages/server、packages/zcode-server-cli、packages/formal-proof、apps/zcode-cli、third-party、patches、.github 及桌面/分发脚本不重新纳入。上游新增目录不自动成为本地范围。
+桌面端、Server、Agent CLI、OMP 不属于本仓库产品范围；原桌面换核需求不再适用。packages/desktop、packages/server、packages/zcode-server-cli、packages/formal-proof、apps/zcode-cli、third-party、patches 及桌面/分发脚本不重新纳入；上游 `.github` 不整体纳入，仅本仓库自建的 `.github/workflows/` CI 构建属于本地范围（见下节）。上游新增目录不自动成为本地范围。
 
 Android 仅提供 UI 宿主和平台能力，不运行 Server、Agent Runtime、OMP 或 Node.js，不重新实现、代理或修改官方业务协议。v4 适配由 Web 入口负责。HTTPS API、WebSocket、OAuth/登录与会话直连官方服务；手机不作为业务状态的另一个权威来源。
+
+## CI 与 APK 构建
+
+- 本仓库自建 GitHub Actions 工作流 `.github/workflows/android-apk.yml` 属于本地范围，用于在托管 Runner 上构建 Android APK 并发布到 GitHub Releases；不纳入上游 `.github` 的其他内容。
+- 构建链与本地一致：安装 workspace 依赖 → web 生产构建 → `cap sync` → Gradle（Debug 与 Release 两个变体，Release 复用 debug keystore 签名）。
+- 触发方式：手动 `workflow_dispatch`（输入 `tag`，默认 `dev-build`）与 Tag-Push `v*`；Release 以 `prerelease` 发布并自动生成 Notes。
+- 发布产物：`app-debug.apk` 与 `app-release.apk` 作为 Release Assets 上传，同时保留 Workflow artefacts 作为备份。
+- CI 只负责构建与发布，不改变 App 行为、签名策略或 `apps/android/scripts/build.mjs` 的语义；平台行为仍以 ANDROID.md 为准。
 
 ## 实现与验证状态
 

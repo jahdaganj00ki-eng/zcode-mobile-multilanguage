@@ -98,17 +98,18 @@
 
 以下命令从仓库根目录执行；先安装 mise.toml 指定的 Node/pnpm 与 workspace 依赖。以下为仓库定义的入口，不代表本次全部运行验证：
 
-| 用途             | 命令                                              |
-| ---------------- | ------------------------------------------------- |
-| 类型检查         | `pnpm typecheck`                                  |
-| Lint             | `pnpm lint` / `pnpm lint:fix`                     |
-| 格式检查         | `pnpm fmt:check`                                  |
-| Web 开发         | `pnpm dev:web`                                    |
-| Android 构建     | `pnpm build:android`（web 构建 + cap sync + APK） |
-| 提交前检查       | `pnpm verify:pre-push`（Lint 与架构检查）         |
-| 架构检查         | `pnpm architecture:check --changed`               |
-| 模块阅读包       | `pnpm architecture:context <module-id>`           |
-| 未使用依赖与导出 | `pnpm knip`                                       |
+| 用途             | 命令                                                   |
+| ---------------- | ------------------------------------------------------ |
+| 类型检查         | `pnpm typecheck`                                       |
+| Lint             | `pnpm lint` / `pnpm lint:fix`                          |
+| 格式检查         | `pnpm fmt:check`                                       |
+| Web 开发         | `pnpm dev:web`                                         |
+| Android 构建     | `pnpm build:android`（web 构建 + cap sync + APK）      |
+| CI APK-Build     | `.github/workflows/android-apk.yml`（手动 / Tag `v*`） |
+| 提交前检查       | `pnpm verify:pre-push`（Lint 与架构检查）              |
+| 架构检查         | `pnpm architecture:check --changed`                    |
+| 模块阅读包       | `pnpm architecture:context <module-id>`                |
+| 未使用依赖与导出 | `pnpm knip`                                            |
 
 - `packages/web`：浏览器/WebView UI 入口（构建产物打进 APK）。
 - `packages/ui`：共享 React 组件、hooks 与 Zustand store。
@@ -155,7 +156,7 @@
 - 功能开发和功能性修改必须有自动化验证：UT 验证局部逻辑，E2E 从真实公开入口验证到可观察结果；跨模块交互按需增加集成测试。可复用有效覆盖，不机械新增重复测试。
 - UT、编译、静态检查与局部模拟不能替代 E2E。测试对应需求和验收条件，覆盖核心成功路径与关键失败路径，不能只复述实现或确认未崩溃。使用桩/模拟须说明未经验证的真实边界。
 - 区分已实现、验证通过、验证失败与未验证；环境、依赖、设备或权限不足须明确未验证范围，不能称功能已验收。Android 平台还须真机验证，不能让用户人工回归承担质量保证。
-- 当前没有根 test 脚本。Node node:test 用例位于 packages/web/test、packages/ui/test、packages/services/test；根目录可用已声明的 tsx 运行：pnpm exec tsx --test packages/web/test/*.test.ts（其余两目录同理，需相应依赖与构建产物）。此入口依据测试源码及依赖恢复，本次未运行确认。
+- 当前没有根 test 脚本。Node node:test 用例位于 packages/web/test、packages/ui/test、packages/services/test；根目录可用已声明的 tsx 运行：pnpm exec tsx --test packages/web/test/\*.test.ts（其余两目录同理，需相应依赖与构建产物）。此入口依据测试源码及依赖恢复，本次未运行确认。
 - web 用例覆盖项目去重、连接取消、断线与重试分类，FakeWebSocket 不等于真实中继测试。services 用例含临时文件/恢复等局部集成验证，不能覆盖手机业务链路。
 - Android 有 Gradle/JUnit 示例入口：在 apps/android/android 中运行 .\gradlew.bat testDebugUnitTest；有设备时运行 .\gradlew.bat connectedDebugAndroidTest（非 Windows 使用 ./gradlew）。本次未执行。当前 UT 只验证 2+2；仪器示例仍断言旧包名 com.getcapacitor.app，与实际 dev.jchanghong.zcode 不符，尚未修复且不能算有效业务验证。
 - 未发现本项目可复用的完整 Android 远控 E2E 运行脚本，也未发现独立业务集成测试总入口。后续功能开发须补足涉及配对、项目切换、消息、后台恢复、文件与平台行为的自动化覆盖；本次文档整理不扩展为测试实现。
